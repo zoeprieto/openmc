@@ -1214,7 +1214,9 @@ void inelastic_scatter(const Nuclide& nuc, const Reaction& rx, Particle& p)
   if (std::floor(yield) == yield && yield > 0) {
     // If yield is integral, create exactly that many secondary particles
     for (int i = 0; i < static_cast<int>(std::round(yield)) - 1; ++i) {
-      p.create_secondary(p.wgt(), p.u(), p.E(), ParticleType::neutron());
+      if(!p.type().is_neutron_contributon()){
+        p.create_secondary(p.wgt(), p.u(), p.E(), ParticleType::neutron());
+      }
     }
   } else {
     // Otherwise, change weight of particle based on yield
