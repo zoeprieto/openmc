@@ -613,7 +613,7 @@ void score_general_ce_nonanalog(Particle& p, int i_tally, int start_index,
       break;
 
     case SCORE_INVERSE_VELOCITY:
-      if (!p.type().is_neutron())
+      if (!p.type().is_neutron() && !p.type().is_neutron())
         continue;
 
       // Score inverse velocity in units of s/cm.
@@ -1024,7 +1024,7 @@ void score_general_ce_nonanalog(Particle& p, int i_tally, int start_index,
       if (!simulation::need_depletion_rx)
         goto default_case;
 
-      if (!p.type().is_neutron())
+      if (!p.type().is_neutron() && !p.type().is_neutron_contributon())
         continue;
 
       int m;
@@ -1087,7 +1087,7 @@ void score_general_ce_nonanalog(Particle& p, int i_tally, int start_index,
 
       // The default block is really only meant for redundant neutron reactions
       // (e.g. 444, 901)
-      if (!p.type().is_neutron())
+      if (!p.type().is_neutron() && !p.type().is_neutron_contributon())
         continue;
 
       // Any other cross section has to be calculated on-the-fly
@@ -1165,7 +1165,7 @@ void score_general_ce_analog(Particle& p, int i_tally, int start_index,
       break;
 
     case SCORE_INVERSE_VELOCITY:
-      if (!p.type().is_neutron())
+      if (!p.type().is_neutron() && !p.type().is_neutron_contributon())
         continue;
 
       // All events score to an inverse velocity bin. We actually use a
@@ -1187,7 +1187,7 @@ void score_general_ce_analog(Particle& p, int i_tally, int start_index,
       break;
 
     case SCORE_NU_SCATTER:
-      if (!p.type().is_neutron())
+      if (!p.type().is_neutron() && !p.type().is_neutron_contributon())
         continue;
 
       // Only analog estimators are available.
@@ -1561,7 +1561,7 @@ void score_general_ce_analog(Particle& p, int i_tally, int start_index,
       if (!simulation::need_depletion_rx)
         goto default_case;
 
-      if (!p.type().is_neutron())
+      if (!p.type().is_neutron() && !p.type().is_neutron_contributon())
         continue;
 
       // Check if the event MT matches
@@ -1601,7 +1601,7 @@ void score_general_ce_analog(Particle& p, int i_tally, int start_index,
 
       // The default block is really only meant for redundant neutron reactions
       // (e.g. 444, 901)
-      if (!p.type().is_neutron())
+      if (!p.type().is_neutron() && !p.type().is_neutron_contributon())
         continue;
 
       // Any other score is assumed to be a MT number. Thus, we just need
