@@ -613,7 +613,7 @@ void score_general_ce_nonanalog(Particle& p, int i_tally, int start_index,
       break;
 
     case SCORE_INVERSE_VELOCITY:
-      if (!p.type().is_neutron() && !p.type().is_neutron())
+      if (!p.type().is_neutron() && !p.type().is_neutron_contributon())
         continue;
 
       // Score inverse velocity in units of s/cm.
