@@ -29,14 +29,6 @@ public:
 
   void get_all_bins(const Particle& p, TallyEstimator estimator,
     FilterMatch& match) const override;
-
-protected:
-  //----------------------------------------------------------------------------
-  // Data members
-
-  int32_t mesh_;            //!< Index of the mesh
-  bool translated_ {false}; //!< Whether or not the filter is translated
-  Position translation_ {0.0, 0.0, 0.0}; //!< Filter translation
 };
 
 } // namespace openmc

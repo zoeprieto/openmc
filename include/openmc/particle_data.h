@@ -544,6 +544,7 @@ private:
   double lifetime_ {0.0}; //!< neutron lifetime [s]
 
   int n_collision_ {0};
+  int n_collision_born_ {0}; //!< collision counter inherited at birth
 
   bool write_track_ {false};
 
@@ -706,6 +707,11 @@ public:
   // Total number of collisions suffered by particle
   int& n_collision() { return n_collision_; }
   const int& n_collision() const { return n_collision_; }
+
+  // Value of the collision counter when the particle was born. For a secondary
+  // particle this is the collision number of the parent that created it.
+  int& n_collision_born() { return n_collision_born_; }
+  const int& n_collision_born() const { return n_collision_born_; }
 
   // whether this track is to be written
   bool& write_track() { return write_track_; }

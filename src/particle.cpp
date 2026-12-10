@@ -160,6 +160,7 @@ void Particle::from_source(const SourceSite* src)
   cell_born() = C_NONE;
   material() = C_NONE;
   n_collision() = src->n_collision;
+  n_collision_born() = src->n_collision;
   fission() = false;
   zero_flux_derivs();
   lifetime() = 0.0;

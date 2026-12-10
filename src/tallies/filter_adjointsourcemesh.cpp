@@ -1,21 +1,59 @@
 #include "openmc/tallies/filter_adjointsourcemesh.h"
 
+#include <fmt/core.h>
+
 #include "openmc/capi.h"
+#include "openmc/error.h"
 #include "openmc/mesh.h"
+#include "openmc/xml_interface.h"
 
 namespace openmc {
+
+void AdjointSourceMeshFilter::from_xml(pugi::xml_node node)
+{
+  MeshFilter::from_xml(node);
+
+  if (check_for_node(node, "start_collision")) {
+    set_start_collision(std::stoi(get_node_value(node, "start_collision")));
+  }
+}
+
+void AdjointSourceMeshFilter::set_start_collision(int start_collision)
+{
+  if (start_collision < 1) {
+    fatal_error(fmt::format("start_collision on filter {} must be >= 1, "
+                            "got {}.",
+      id(), start_collision));
+  }
+  start_collision_ = start_collision;
+}
 
 void AdjointSourceMeshFilter::get_all_bins(
   const Particle& p, TallyEstimator estimator, FilterMatch& match) const
 {
-  Position r = *p.r_history().begin(); //get birth position
+  // Only score contributons created at or after the requested collision of
+  // the parent neutron
+  if (p.n_collision_born() < start_collision_)
+    return;
+
+  Position r = *p.r_history().begin(); // get birth position
   // apply translation if present
-  if (translated_) r = r - translation();
+  if (translated_)
+    r -= translation();
+  // apply rotation if present
+  if (rotated_)
+    r = r.rotate(rotation_);
   auto bin = model::meshes[mesh_]->get_bin(r);
   if (bin >= 0) {
     match.bins_.push_back(bin);
     match.weights_.push_back(1.0);
   }
+}
+
+void AdjointSourceMeshFilter::to_statepoint(hid_t filter_group) const
+{
+  MeshFilter::to_statepoint(filter_group);
+  write_dataset(filter_group, "start_collision", start_collision_);
 }
 
 //==============================================================================
@@ -93,7 +131,7 @@ extern "C" int openmc_adjointsourcemesh_filter_get_translation(
   }
 
   // Get translation from the mesh filter and set value
-  auto mesh_filter = dynamic_cast<AdjointSourceMeshFilter*>(filter.get());
+  auto mesh_filter = dynamic_cast<MeshFilter*>(filter.get());
   const auto& t = mesh_filter->translation();
   for (int i = 0; i < 3; i++) {
     translation[i] = t[i];
@@ -120,7 +158,7 @@ extern "C" int openmc_adjointsourcemesh_filter_set_translation(
   }
 
   // Get a pointer to the filter and downcast
-  auto mesh_filter = dynamic_cast<AdjointSourceMeshFilter*>(filter.get());
+  auto mesh_filter = dynamic_cast<MeshFilter*>(filter.get());
 
   // Set the translation
   mesh_filter->set_translation(translation);

@@ -8,17 +8,24 @@ namespace openmc {
 void AdjointMeshFilter::get_all_bins(
   const Particle& p, TallyEstimator estimator, FilterMatch& match) const
 {
-    if (p.r_history().begin() != p.r_history().end()) {
-        for (auto it = std::next(p.r_history().begin()); it!=p.r_history().end(); ++it){
-          // apply translation if present
-          Position r = *it;
-          if (translated_) r = r - translation();
-          auto bin = model::meshes[mesh_]->get_bin(r);
-          if (bin >= 0) {
-            match.bins_.push_back(bin);
-            match.weights_.push_back(1.0);
-          }
-      }
+  const auto& history = p.r_history();
+  if (history.empty())
+    return;
+
+  // Skip the birth position and score every later position in the history
+  for (auto it = std::next(history.begin()); it != history.end(); ++it) {
+    Position r = *it;
+    // apply translation if present
+    if (translated_)
+      r -= translation();
+    // apply rotation if present
+    if (rotated_)
+      r = r.rotate(rotation_);
+    auto bin = model::meshes[mesh_]->get_bin(r);
+    if (bin >= 0) {
+      match.bins_.push_back(bin);
+      match.weights_.push_back(1.0);
+    }
   }
 }
 
@@ -97,7 +104,7 @@ extern "C" int openmc_adjointmesh_filter_get_translation(
   }
 
   // Get translation from the mesh filter and set value
-  auto mesh_filter = dynamic_cast<AdjointMeshFilter*>(filter.get());
+  auto mesh_filter = dynamic_cast<MeshFilter*>(filter.get());
   const auto& t = mesh_filter->translation();
   for (int i = 0; i < 3; i++) {
     translation[i] = t[i];
@@ -124,7 +131,7 @@ extern "C" int openmc_adjointmesh_filter_set_translation(
   }
 
   // Get a pointer to the filter and downcast
-  auto mesh_filter = dynamic_cast<AdjointMeshFilter*>(filter.get());
+  auto mesh_filter = dynamic_cast<MeshFilter*>(filter.get());
 
   // Set the translation
   mesh_filter->set_translation(translation);

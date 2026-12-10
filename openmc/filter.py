@@ -1123,16 +1123,28 @@ class MeshCharFilter(MeshFilter):
 
 class AdjointSourceMeshFilter(MeshFilter):
     """Bins adjoint source event locations by mesh elements.
+
+    Only neutron contributons created at or after collision number
+    ``start_collision`` of their parent neutron are scored.
+
     Parameters
     ----------
     mesh : openmc.MeshBase
         The mesh object that events will be tallied onto
+    start_collision : int, optional
+        Collision number of the parent neutron from which contributons start
+        being scored. A value of 1 (default) scores contributons from every
+        collision.
     filter_id : int
         Unique identifier for the filter
+
     Attributes
     ----------
     mesh : openmc.MeshBase
         The mesh object that events will be tallied onto
+    start_collision : int
+        Collision number of the parent neutron from which contributons start
+        being scored
     id : int
         Unique identifier for the filter
     translation : Iterable of float
@@ -1145,8 +1157,67 @@ class AdjointSourceMeshFilter(MeshFilter):
         The number of filter bins
     """
 
+    def __init__(self, mesh, start_collision=1, filter_id=None):
+        super().__init__(mesh, filter_id)
+        self.start_collision = start_collision
 
-    
+    @property
+    def start_collision(self):
+        return self._start_collision
+
+    @start_collision.setter
+    def start_collision(self, start_collision):
+        cv.check_type('start_collision', start_collision, Integral)
+        cv.check_greater_than('start_collision', start_collision, 1,
+                              equality=True)
+        self._start_collision = int(start_collision)
+
+    def _same_mesh(self, other):
+        return (super()._same_mesh(other)
+                and self.start_collision == other.start_collision)
+
+    def __hash__(self):
+        string = type(self).__name__ + '\n'
+        string += '{: <16}=\t{}\n'.format('\tMesh ID', self.mesh.id)
+        string += '{: <16}=\t{}\n'.format('\tStart collision',
+                                          self.start_collision)
+        return hash(string)
+
+    def __repr__(self):
+        string = super().__repr__()
+        string += '{: <16}=\t{}\n'.format('\tStart collision',
+                                          self.start_collision)
+        return string
+
+    @classmethod
+    def from_hdf5(cls, group, **kwargs):
+        out = super().from_hdf5(group, **kwargs)
+        if 'start_collision' in group:
+            out.start_collision = int(group['start_collision'][()])
+        return out
+
+    def to_xml_element(self):
+        """Return XML Element representing the Filter.
+
+        Returns
+        -------
+        element : lxml.etree._Element
+            XML element containing filter data
+
+        """
+        element = super().to_xml_element()
+        element.set('start_collision', str(self.start_collision))
+        return element
+
+    @classmethod
+    def from_xml_element(cls, elem, **kwargs):
+        out = super().from_xml_element(elem, **kwargs)
+        start_collision = get_text(elem, 'start_collision')
+        if start_collision is not None:
+            out.start_collision = int(start_collision)
+        return out
+
+
 class AdjointMeshFilter(MeshFilter):
     """Bins adjoint tally event locations by mesh elements.
     Parameters
